@@ -20,7 +20,7 @@
         <ColumnDefinition MinWidth="0" Width="Auto"/>
       </Grid.ColumnDefinitions>
       <TextBlock x:Name="LblFilename" Padding="4" Text="Filename.safetensors" Grid.Column="0" TextTrimming="CharacterEllipsis"
-                 FontSize="11" VerticalAlignment="Center" TextWrapping="NoWrap" MaxWidth="Infinity" HorizontalAlignment="Left" />
+                 FontSize="11" VerticalAlignment="Center" TextWrapping="NoWrap" MaxWidth="Infinity" />
       <Button x:Name="BtnFontSmaller" Grid.Column="1" Style="{StaticResource IconicButtonStyle}"
                  ToolTip="Decrease font size" Click="BtnFontSmaller_Click">
         <Image Source="{StaticResource BmpFontSmaller}" IsHitTestVisible="False" Stretch="None"/>
