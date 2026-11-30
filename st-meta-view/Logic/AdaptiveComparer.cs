@@ -1,9 +1,6 @@
-﻿namespace st_meta_view.Logic
-{
-  public class AdaptiveComparer : IComparer<object?>
-  {
-    public int Compare(object? x, object? y)
-    {
+﻿namespace st_meta_view.Logic {
+  public class AdaptiveComparer : IComparer<object?> {
+    public int Compare(object? x, object? y) {
       if (x is null && y is null)
         return 0;
       if (x is null)

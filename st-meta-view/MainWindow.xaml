@@ -16,12 +16,13 @@
     <Grid Grid.Row="0">
       <Grid.ColumnDefinitions>
         <ColumnDefinition Width="*"/>
-        <ColumnDefinition Width="Auto"/>
-        <ColumnDefinition Width="Auto"/>
+        <ColumnDefinition MinWidth="0" Width="Auto"/>
+        <ColumnDefinition MinWidth="0" Width="Auto"/>
       </Grid.ColumnDefinitions>
-      <Label x:Name="LblFilename" Content="Filename.safetensors" Grid.Column="0" />
+      <TextBlock x:Name="LblFilename" Padding="4" Text="Filename.safetensors" Grid.Column="0" TextTrimming="CharacterEllipsis"
+                 FontSize="11" VerticalAlignment="Center" TextWrapping="NoWrap" MaxWidth="Infinity" HorizontalAlignment="Left" />
       <Button x:Name="BtnFontSmaller" Grid.Column="1" Style="{StaticResource IconicButtonStyle}"
-                  ToolTip="Decrease font size" Click="BtnFontSmaller_Click">
+                 ToolTip="Decrease font size" Click="BtnFontSmaller_Click">
         <Image Source="{StaticResource BmpFontSmaller}" IsHitTestVisible="False" Stretch="None"/>
       </Button>
       <Button x:Name="BtnFontBigger" Grid.Column="2" Style="{StaticResource IconicButtonStyle}"

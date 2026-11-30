@@ -5,40 +5,33 @@ using System.Text;
 using System.Windows;
 using System.Windows.Controls;
 
-namespace st_meta_view
-{
+namespace st_meta_view {
   /// <summary>
   /// Interaction logic for MainWindow.xaml
   /// </summary>
-  public partial class MainWindow : Window
-  {
+  public partial class MainWindow : Window {
     private ContentControl? _lastSortClicked;
     private string? _lastSortOrder;
 
-    public MainWindow()
-    {
+    public MainWindow() {
       InitializeComponent();
     }
 
-    public void LoadMetadata(string filename, Dictionary<string, object?> metadata)
-    {
-      LblFilename.Content = filename;
+    public void LoadMetadata(string filename, Dictionary<string, object?> metadata) {
+      LblFilename.Text = filename;
 
       RootGrid.Tag = metadata;
 
-      foreach (var element in metadata)
-      {
+      foreach (var element in metadata) {
         PopulateTree(RootGrid, element);
       }
     }
 
-    private void PopulateTree(Grid parentGrid, KeyValuePair<string, object?> element)
-    {
+    private void PopulateTree(Grid parentGrid, KeyValuePair<string, object?> element) {
       var headerStyle = Application.Current.FindResource("CustomLabelStyle") as Style;
       var lfsize = GetFontSize();
 
-      if (parentGrid.ColumnDefinitions.Count == 0)
-      {
+      if (parentGrid.ColumnDefinitions.Count == 0) {
         parentGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1.0, GridUnitType.Auto) });
         parentGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1.0, GridUnitType.Star) });
 
@@ -66,16 +59,13 @@ namespace st_meta_view
       Grid.SetColumn(lbl1, 0);
       Grid.SetRow(lbl1, parentGrid.RowDefinitions.Count - 1);
 
-      if (d is not null)
-      {
+      if (d is not null) {
         lbl1.Style = headerStyle;
         lbl1.ToolTip = "Copy the values";
-        lbl1.MouseDown += (sender, args) =>
-        {
+        lbl1.MouseDown += (sender, args) => {
           var sb = new StringBuilder();
 
-          foreach (var entry in d)
-          {
+          foreach (var entry in d) {
             sb.AppendFormat("{0}: {1}", entry.Key,
               entry.Value is Dictionary<string, object?> ? "[dictionary]" : entry.Value);
             sb.AppendLine();
@@ -91,19 +81,16 @@ namespace st_meta_view
         Grid.SetColumn(newGrid, 1);
         Grid.SetRow(newGrid, parentGrid.RowDefinitions.Count - 1);
 
-        foreach (var subelement in d)
-        {
+        foreach (var subelement in d) {
           PopulateTree(newGrid, subelement);
         }
       }
-      else
-      {
+      else {
         var val = element.Value != null ? element.Value.ToString() : string.Empty;
 
         lbl1.Style = Application.Current.FindResource("ClickableLabelStyle") as Style;
         lbl1.ToolTip = "Copy the value";
-        lbl1.MouseDown += (sender, args) =>
-        {
+        lbl1.MouseDown += (sender, args) => {
           Clipboard.SetText(val);
           SbMessage.Items.Add(new TextBlock { Text = "Value copied to the clipboard." });
           ClearStatusBarDelayed();
@@ -116,35 +103,28 @@ namespace st_meta_view
       }
     }
 
-    private void OnClickHeaderSort(ContentControl lblSender, Grid parentGrid)
-    {
+    private void OnClickHeaderSort(ContentControl lblSender, Grid parentGrid) {
       if (lblSender.Parent is Grid grid
-        && grid.Tag is Dictionary<string, object?> tmpDic)
-      {
+        && grid.Tag is Dictionary<string, object?> tmpDic) {
         IEnumerable<KeyValuePair<string, object?>> sortedData;
 
-        if (lblSender.Content.ToString() == "Key")
-        {
-          if (!lblSender.Equals(_lastSortClicked) || _lastSortOrder == "D")
-          {
+        if (lblSender.Content.ToString() == "Key") {
+          if (!lblSender.Equals(_lastSortClicked) || _lastSortOrder == "D") {
             _lastSortOrder = "A";
             sortedData = tmpDic.OrderBy(kvp => kvp.Key, new AdaptiveComparer());
           }
-          else
-          {
+          else {
             _lastSortOrder = "D";
             sortedData = tmpDic.OrderByDescending(kvp => kvp.Key, new AdaptiveComparer());
           }
         }
         else //"Value"
         {
-          if (!lblSender.Equals(_lastSortClicked) || _lastSortOrder == "D")
-          {
+          if (!lblSender.Equals(_lastSortClicked) || _lastSortOrder == "D") {
             _lastSortOrder = "A";
             sortedData = tmpDic.OrderBy(kvp => kvp.Value, new AdaptiveComparer());
           }
-          else
-          {
+          else {
             _lastSortOrder = "D";
             sortedData = tmpDic.OrderByDescending(kvp => kvp.Value, new AdaptiveComparer());
           }
@@ -162,8 +142,7 @@ namespace st_meta_view
         while (parentGrid.RowDefinitions.Count > 1)
           parentGrid.RowDefinitions.RemoveAt(1);
 
-        foreach (var data in sortedData)
-        {
+        foreach (var data in sortedData) {
           PopulateTree(parentGrid, new KeyValuePair<string, object?>(data.Key, data.Value));
         }
 
@@ -171,41 +150,33 @@ namespace st_meta_view
       _lastSortClicked = lblSender;
     }
 
-    private async void ClearStatusBarDelayed()
-    {
+    private async void ClearStatusBarDelayed() {
       await Task.Delay(TimeSpan.FromSeconds(2));
       SbMessage.Items.Clear();
     }
 
-    protected override void OnInitialized(EventArgs e)
-    {
+    protected override void OnInitialized(EventArgs e) {
       base.OnInitialized(e);
 
-      if (Settings.Default.MainWindowHeight >= 100.0)
-      {
+      if (Settings.Default.MainWindowHeight >= 100.0) {
         Height = Settings.Default.MainWindowHeight;
       }
 
-      if (Settings.Default.MainWindowWidth >= 100.0)
-      {
+      if (Settings.Default.MainWindowWidth >= 100.0) {
         Width = Settings.Default.MainWindowWidth;
       }
 
-      if (Settings.Default.MainWindowTop >= 0.0)
-      {
+      if (Settings.Default.MainWindowTop >= 0.0) {
         Top = Settings.Default.MainWindowTop;
       }
 
-      if (Settings.Default.MainWindowLeft >= 0.0)
-      {
+      if (Settings.Default.MainWindowLeft >= 0.0) {
         Left = Settings.Default.MainWindowLeft;
       }
     }
 
-    protected override void OnClosing(CancelEventArgs e)
-    {
-      if (WindowState == WindowState.Normal)
-      {
+    protected override void OnClosing(CancelEventArgs e) {
+      if (WindowState == WindowState.Normal) {
         Settings.Default.MainWindowHeight = Height;
         Settings.Default.MainWindowWidth = Width;
         Settings.Default.MainWindowTop = Top;
@@ -216,43 +187,37 @@ namespace st_meta_view
       base.OnClosing(e);
     }
 
-    private static double GetFontSize()
-    {
+    private static double GetFontSize() {
       return Settings.Default.FontSize > 0.0 ? Settings.Default.FontSize : 14.0;
     }
 
-    private void UpdateFontSize(double size)
-    {
-      if (size < 6.0) size = 6.0;
-      if (size > 128.0) size = 128.0;
+    private void UpdateFontSize(double size) {
+      if (size < 6.0)
+        size = 6.0;
+      if (size > 128.0)
+        size = 128.0;
 
       SetFontSizeRecursive(RootGrid, size);
       Settings.Default.FontSize = size;
       Settings.Default.Save();
     }
 
-    private static void SetFontSizeRecursive(Grid parentGrid, double size)
-    {
-      foreach (var child in parentGrid.Children)
-      {
-        if (child is Label childLabel)
-        {
+    private static void SetFontSizeRecursive(Grid parentGrid, double size) {
+      foreach (var child in parentGrid.Children) {
+        if (child is Label childLabel) {
           childLabel.FontSize = size;
         }
-        else if (child is Grid childGrid)
-        {
+        else if (child is Grid childGrid) {
           SetFontSizeRecursive(childGrid, size);
         }
       }
     }
 
-    private void BtnFontSmaller_Click(object sender, RoutedEventArgs e)
-    {
+    private void BtnFontSmaller_Click(object sender, RoutedEventArgs e) {
       UpdateFontSize(GetFontSize() - 2);
     }
 
-    private void BtnFontBigger_Click(object sender, RoutedEventArgs e)
-    {
+    private void BtnFontBigger_Click(object sender, RoutedEventArgs e) {
       UpdateFontSize(GetFontSize() + 2);
     }
   }
